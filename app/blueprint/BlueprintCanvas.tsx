@@ -13,7 +13,6 @@ import {
   rows,
   BLUEPRINT_TITLE,
   BLUEPRINT_SUBTITLE,
-  Section,
   SectionColor,
 } from './data'
 
@@ -21,13 +20,13 @@ import {
 // LAYOUT CONSTANTS
 // =============================================================================
 const CANVAS_WIDTH = 2400          // total width of the blueprint canvas
-const SECTION_GUTTER = 30           // gap between sections horizontally
-const BAND_GUTTER = 100             // gap between bands vertically
-const BAND_HEADER_HEIGHT = 80       // space for the band title above sections
-const PADDING_X = 24                // inner left/right padding
-const PADDING_Y_TOP = 50            // space below title for content to start
-const TITLE_BLOCK = 56              // height of the section title row
-const LINE_HEIGHT = 22              // approx height per text line
+const SECTION_GUTTER = 32           // gap between sections horizontally
+const BAND_GUTTER = 120             // gap between bands vertically
+const BAND_HEADER_HEIGHT = 90       // space for the band title above sections
+const PADDING_X = 28                // inner left/right padding of a section
+const TITLE_TO_ITEMS = 16           // gap between section title and items
+const SECTION_TOP = 22              // gap from frame top to title
+const SECTION_BOTTOM = 28           // gap from items bottom to frame bottom
 
 // Map our color names to tldraw's color tokens
 const colorMap: Record<SectionColor, string> = {
@@ -39,12 +38,6 @@ const colorMap: Record<SectionColor, string> = {
   yellow: 'yellow',
   grey: 'grey',
   white: 'white',
-}
-
-// Calculate how tall a section needs to be based on its content
-function calculateSectionHeight(section: Section): number {
-  const lineCount = section.items.length
-  return PADDING_Y_TOP + (lineCount * LINE_HEIGHT) + 40 // bottom padding
 }
 
 // Calculate column width for a 4-column grid
@@ -67,7 +60,7 @@ function BlueprintCanvas() {
         id: createShapeId('blueprint-title'),
         type: 'text',
         x: 0,
-        y: -180,
+        y: -200,
         props: {
           richText: toRichText(BLUEPRINT_TITLE),
           size: 'xl',
@@ -82,7 +75,7 @@ function BlueprintCanvas() {
         id: createShapeId('blueprint-subtitle'),
         type: 'text',
         x: 0,
-        y: -110,
+        y: -120,
         props: {
           richText: toRichText(BLUEPRINT_SUBTITLE),
           size: 'm',
@@ -97,108 +90,147 @@ function BlueprintCanvas() {
 
     // -------------------------------------------------------------------------
     // RENDER EACH BAND (vertically stacked)
+    // Strategy: TWO-PASS layout
+    //   Pass 1: Create all text shapes with fixed widths but let height grow
+    //           (autoSize stays false because tldraw needs `w`, but we use
+    //           `getShapePageBounds()` AFTER creation to read the rendered
+    //           height — which accounts for actual text wrapping).
+    //   Pass 2: Create the frame rectangles sized to the measured text.
     // -------------------------------------------------------------------------
     let currentY = 0
 
     rows.forEach((row, rowIndex) => {
-      // BAND TITLE (the section header above each row)
+      // BAND TITLE
       if (row.bandTitle) {
-        editor.createShapes([
-          {
-            id: createShapeId(`band-title-${rowIndex}`),
-            type: 'text',
-            x: 0,
-            y: currentY,
-            props: {
-              richText: toRichText(row.bandTitle),
-              size: 'l',
-              color: 'yellow',
-              font: 'sans',
-              w: CANVAS_WIDTH,
-              autoSize: false,
-              textAlign: 'start',
-            },
+        editor.createShape({
+          id: createShapeId(`band-title-${rowIndex}`),
+          type: 'text',
+          x: 0,
+          y: currentY,
+          props: {
+            richText: toRichText(row.bandTitle),
+            size: 'l',
+            color: 'yellow',
+            font: 'sans',
+            w: CANVAS_WIDTH,
+            autoSize: false,
+            textAlign: 'start',
           },
-        ])
+        })
         currentY += BAND_HEADER_HEIGHT
       }
 
-      // -- SECTIONS WITHIN THIS BAND -----------------------------------------
-      // Calculate tallest section in this row so the band has uniform height
-      const sectionHeights = row.sections.map(calculateSectionHeight)
-      const rowHeight = Math.max(...sectionHeights)
+      // ----- PASS 1: Create title + items text for every section in this row
+      // We need to do this before drawing frames so we can measure heights.
+      // -----------------------------------------------------------------------
+      type PlacedText = {
+        section: typeof row.sections[number]
+        x: number
+        width: number
+        titleId: ReturnType<typeof createShapeId>
+        itemsId: ReturnType<typeof createShapeId>
+      }
+      const placed: PlacedText[] = []
 
-      // Track horizontal position as we place sections left-to-right
       let currentX = 0
-
       row.sections.forEach((section) => {
         const span = section.span || 1
         const width = columnWidth(span)
+        const titleId = createShapeId(`title-${section.id}`)
+        const itemsId = createShapeId(`items-${section.id}`)
 
-        // Draw the section frame (rectangle)
-        const frameId = createShapeId(`frame-${section.id}`)
-        editor.createShapes([
-          {
-            id: frameId,
-            type: 'geo',
-            x: currentX,
-            y: currentY,
-            props: {
-              geo: 'rectangle',
-              w: width,
-              h: rowHeight,
-              color: colorMap[section.color] as any,
-              fill: 'semi',
-              dash: 'solid',
-              size: 'm',
-            },
+        // Section title
+        editor.createShape({
+          id: titleId,
+          type: 'text',
+          x: currentX + PADDING_X,
+          y: currentY + SECTION_TOP,
+          props: {
+            richText: toRichText(section.title),
+            size: 'l',
+            color: 'white',
+            font: 'sans',
+            w: width - PADDING_X * 2,
+            autoSize: false,
+            textAlign: 'start',
           },
-        ])
+        })
 
-        // Section title (inside frame, top)
-        editor.createShapes([
-          {
-            id: createShapeId(`title-${section.id}`),
-            type: 'text',
-            x: currentX + PADDING_X,
-            y: currentY + 14,
-            props: {
-              richText: toRichText(section.title),
-              size: 'l',
-              color: 'white',
-              font: 'sans',
-              w: width - PADDING_X * 2,
-              autoSize: false,
-              textAlign: 'start',
-            },
-          },
-        ])
-
-        // Section items (below title)
-        const itemsText = section.items.join('\n')
-        editor.createShapes([
-          {
-            id: createShapeId(`items-${section.id}`),
-            type: 'text',
-            x: currentX + PADDING_X,
-            y: currentY + TITLE_BLOCK,
-            props: {
-              richText: toRichText(itemsText),
-              size: 's',
-              color: 'white',
-              font: 'sans',
-              w: width - PADDING_X * 2,
-              autoSize: false,
-              textAlign: 'start',
-            },
-          },
-        ])
-
-        // Advance the X cursor for the next section in this row
+        // We don't position items text yet — we need the title's measured
+        // height first. We'll create items in a sec.
+        placed.push({ section, x: currentX, width, titleId, itemsId })
         currentX += width + SECTION_GUTTER
       })
 
-      // Advance the Y cursor for the next row (band) below
+      // Read each title's actual height, then place items text below it
+      // -----------------------------------------------------------------------
+      const titleHeights: number[] = []
+      placed.forEach((p) => {
+        const titleBounds = editor.getShapePageBounds(p.titleId)
+        const h = titleBounds ? titleBounds.height : 32
+        titleHeights.push(h)
+      })
+
+      placed.forEach((p, i) => {
+        const titleH = titleHeights[i]
+        const itemsY = currentY + SECTION_TOP + titleH + TITLE_TO_ITEMS
+
+        editor.createShape({
+          id: p.itemsId,
+          type: 'text',
+          x: p.x + PADDING_X,
+          y: itemsY,
+          props: {
+            richText: toRichText(p.section.items.join('\n')),
+            size: 's',
+            color: 'white',
+            font: 'sans',
+            w: p.width - PADDING_X * 2,
+            autoSize: false,
+            textAlign: 'start',
+          },
+        })
+      })
+
+      // ----- PASS 2: Measure final section heights, find tallest, draw frames
+      // -----------------------------------------------------------------------
+      const sectionHeights = placed.map((p, i) => {
+        const titleH = titleHeights[i]
+        const itemsBounds = editor.getShapePageBounds(p.itemsId)
+        const itemsH = itemsBounds ? itemsBounds.height : 100
+        return SECTION_TOP + titleH + TITLE_TO_ITEMS + itemsH + SECTION_BOTTOM
+      })
+
+      // Use the tallest section as the band height for visual alignment
+      const rowHeight = Math.max(...sectionHeights)
+
+      // Draw frames BEHIND the text (created last → on top in z-order;
+      // we'll send them to back so text shows over them).
+      const frameIds: ReturnType<typeof createShapeId>[] = []
+      placed.forEach((p) => {
+        const frameId = createShapeId(`frame-${p.section.id}`)
+        frameIds.push(frameId)
+        editor.createShape({
+          id: frameId,
+          type: 'geo',
+          x: p.x,
+          y: currentY,
+          props: {
+            geo: 'rectangle',
+            w: p.width,
+            h: rowHeight,
+            color: colorMap[p.section.color] as any,
+            fill: 'semi',
+            dash: 'solid',
+            size: 'm',
+          },
+        })
+      })
+
+      // Push frames behind their text so they don't cover the labels
+      editor.sendToBack(frameIds)
+
+      // Advance Y for the next band, leaving a comfortable gutter
       currentY += rowHeight + BAND_GUTTER
     })
 

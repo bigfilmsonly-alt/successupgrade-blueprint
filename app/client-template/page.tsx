@@ -1,154 +1,374 @@
 import { clientRows, CLIENT_BLUEPRINT_TITLE, CLIENT_BLUEPRINT_SUBTITLE } from './data'
 
-const colorTokens: Record<string, { border: string; accent: string; glow: string }> = {
-  blue:   { border: '#1e40af', accent: '#60a5fa', glow: 'rgba(96,165,250,0.15)' },
-  green:  { border: '#15803d', accent: '#4ade80', glow: 'rgba(74,222,128,0.15)' },
-  orange: { border: '#c2410c', accent: '#fb923c', glow: 'rgba(251,146,60,0.15)' },
-  red:    { border: '#b91c1c', accent: '#f87171', glow: 'rgba(248,113,113,0.15)' },
-  violet: { border: '#6d28d9', accent: '#a78bfa', glow: 'rgba(167,139,250,0.15)' },
-  yellow: { border: '#a16207', accent: '#fbbf24', glow: 'rgba(251,191,36,0.18)' },
-  grey:   { border: '#404040', accent: '#a3a3a3', glow: 'rgba(163,163,163,0.10)' },
-  white:  { border: '#525252', accent: '#e5e5e5', glow: 'rgba(229,229,229,0.10)' },
+// =============================================================================
+// COLOR TOKENS — restrained accents on near-black surface
+// =============================================================================
+const accent: Record<string, string> = {
+  blue:   '#60A5FA',
+  green:  '#34D399',
+  orange: '#FB923C',
+  red:    '#F87171',
+  violet: '#A78BFA',
+  yellow: '#FBBF24',
+  grey:   '#A3A3A3',
+  white:  '#E5E5E5',
 }
+
+// =============================================================================
+// PLACEHOLDER DETECTION
+// Treat anything containing [ and ] as a "needs input" field
+// =============================================================================
+const isPlaceholder = (s: string) => /\[[^\]]+\]/.test(s)
+const isBandLabel = (s: string) => s.startsWith('—') && s.endsWith('—')
 
 export default function ClientTemplatePage() {
   return (
     <main style={{
-      background: '#0A0A0B',
+      background: '#0A0A0A',
       minHeight: '100vh',
-      color: '#E5E5E5',
-      fontFamily: '"JetBrains Mono", "SF Mono", monospace',
-      position: 'relative',
+      color: '#EDEDED',
+      fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
+      WebkitFontSmoothing: 'antialiased',
+      MozOsxFontSmoothing: 'grayscale',
+      letterSpacing: '-0.01em',
     }}>
+      {/* Subtle radial gradient ambient light — top */}
       <div style={{
-        position: 'fixed', inset: 0,
-        backgroundImage: 'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
-        backgroundSize: '40px 40px', pointerEvents: 'none', zIndex: 0,
+        position: 'fixed',
+        top: 0,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '1200px',
+        height: '600px',
+        background: 'radial-gradient(ellipse at center top, rgba(167,139,250,0.08), transparent 60%)',
+        pointerEvents: 'none',
+        zIndex: 0,
       }} />
 
-      <header style={{ position: 'relative', zIndex: 1, borderBottom: '1px solid #1F1F22', padding: '64px 0 48px' }}>
-        <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px' }}>
+      {/* ===================================================================
+          HERO
+          =================================================================== */}
+      <header style={{
+        position: 'relative',
+        zIndex: 1,
+        maxWidth: 1200,
+        margin: '0 auto',
+        padding: '140px 48px 100px',
+        textAlign: 'center',
+      }}>
+        {/* Eyebrow badge */}
+        <div style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          padding: '6px 14px',
+          background: 'rgba(255,255,255,0.04)',
+          border: '1px solid rgba(255,255,255,0.08)',
+          borderRadius: 999,
+          fontSize: 12,
+          color: '#A3A3A3',
+          marginBottom: 32,
+          letterSpacing: '0.02em',
+        }}>
+          <span style={{
+            width: 6, height: 6, borderRadius: '50%',
+            background: '#34D399',
+            boxShadow: '0 0 8px rgba(52,211,153,0.6)',
+          }} />
+          Client Blueprint Template · v1
+        </div>
+
+        {/* Display title */}
+        <h1 style={{
+          fontSize: 'clamp(44px, 6vw, 72px)',
+          fontWeight: 600,
+          lineHeight: 1.05,
+          margin: 0,
+          marginBottom: 24,
+          letterSpacing: '-0.04em',
+          background: 'linear-gradient(180deg, #FFFFFF 0%, #B8B8B8 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          backgroundClip: 'text',
+        }}>
+          {CLIENT_BLUEPRINT_TITLE}
+        </h1>
+
+        {/* Subtitle */}
+        <p style={{
+          fontSize: 'clamp(16px, 1.5vw, 19px)',
+          color: '#888888',
+          maxWidth: 640,
+          margin: '0 auto 48px',
+          lineHeight: 1.5,
+          fontWeight: 400,
+        }}>
+          {CLIENT_BLUEPRINT_SUBTITLE}
+        </p>
+
+        {/* Usage card — sits below hero, refined */}
+        <div style={{
+          maxWidth: 720,
+          margin: '0 auto',
+          padding: '24px 28px',
+          background: 'rgba(20,20,22,0.6)',
+          border: '1px solid rgba(255,255,255,0.06)',
+          borderRadius: 12,
+          backdropFilter: 'blur(20px)',
+          textAlign: 'left',
+        }}>
           <div style={{
-            fontSize: 11, letterSpacing: '0.2em', color: '#FBBF24', marginBottom: 12,
-            textTransform: 'uppercase', fontWeight: 600,
+            fontSize: 11,
+            letterSpacing: '0.15em',
+            color: '#FBBF24',
+            fontWeight: 600,
+            marginBottom: 12,
+            textTransform: 'uppercase',
           }}>
-            ⚙ CLIENT TEMPLATE · BLANK SHELL · CLONE THIS FILE
+            How to use this template
           </div>
-          <div style={{ fontSize: 11, letterSpacing: '0.2em', color: '#737373', marginBottom: 24 }}>
-            SUCCESSUPGRADE.AI / CLIENT BLUEPRINT TEMPLATE
-          </div>
-          <h1 style={{
-            fontSize: 'clamp(32px, 4.5vw, 56px)', fontWeight: 800,
-            color: '#FAFAFA', margin: 0, marginBottom: 16, letterSpacing: '-0.02em',
-            fontFamily: '"Söhne Breit", "Bebas Neue", system-ui, sans-serif',
+          <ol style={{
+            margin: 0,
+            paddingLeft: 20,
+            fontSize: 14,
+            lineHeight: 1.7,
+            color: '#B8B8B8',
           }}>
-            {CLIENT_BLUEPRINT_TITLE}
-          </h1>
-          <p style={{ fontSize: 16, fontStyle: 'italic', color: '#FBBF24', marginBottom: 24 }}>
-            {CLIENT_BLUEPRINT_SUBTITLE}
-          </p>
-          <div style={{
-            background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.3)',
-            padding: 16, borderRadius: 4, marginTop: 16, fontSize: 13, lineHeight: 1.6,
-          }}>
-            <strong style={{ color: '#FBBF24' }}>USAGE:</strong> This is the blank template
-            shell for any new client engagement. To use:<br/>
-            1. Duplicate <code>app/client-template/data.ts</code> as <code>app/clients/[client-name]/data.ts</code><br/>
-            2. Conduct the 5-section Blueprint Session founder interview<br/>
-            3. Replace every <code>[PLACEHOLDER]</code> with the client's real answers<br/>
-            4. Deploy to <code>[client].com/blueprint</code> or a subdomain
-          </div>
+            <li>Duplicate <code style={codeStyle}>app/client-template/data.ts</code> as <code style={codeStyle}>app/clients/[name]/data.ts</code></li>
+            <li>Conduct the 5-section Blueprint Session founder interview</li>
+            <li>Replace every placeholder with the client's real answers</li>
+            <li>Deploy to <code style={codeStyle}>[client].com/blueprint</code> or a subdomain</li>
+          </ol>
         </div>
       </header>
 
-      {clientRows.map((row, rowIndex) => (
-        <section key={rowIndex} style={{ position: 'relative', zIndex: 1, maxWidth: 1400, margin: '0 auto', padding: '48px 32px' }}>
-          {row.bandTitle && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 28 }}>
-              <span style={{
-                fontSize: 12, letterSpacing: '0.25em', color: '#FBBF24',
-                textTransform: 'uppercase', fontWeight: 600, whiteSpace: 'nowrap',
-              }}>
-                {row.bandTitle}
-              </span>
-              <span style={{
-                flex: 1, height: 1,
-                background: 'linear-gradient(90deg, rgba(251,191,36,0.5), rgba(251,191,36,0))',
-              }} />
-            </div>
-          )}
-
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
-            gap: 20,
+      {/* ===================================================================
+          BANDS
+          =================================================================== */}
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        {clientRows.map((row, rowIndex) => (
+          <section key={rowIndex} style={{
+            maxWidth: 1280,
+            margin: '0 auto',
+            padding: '60px 48px',
           }}>
-            {row.sections.map((section) => {
-              const tokens = colorTokens[section.color] || colorTokens.grey
-              const span = section.span || 1
-              return (
-                <article key={section.id} style={{
-                  gridColumn: `span ${span}`,
-                  background: 'rgba(20,20,22,0.85)',
-                  border: `1px dashed ${tokens.border}`,
-                  borderRadius: 4, padding: '20px 22px', minHeight: 180,
-                  boxShadow: `inset 0 0 60px ${tokens.glow}`,
-                }}>
-                  <header style={{ marginBottom: 18, paddingBottom: 12, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                    <span style={{
-                      fontSize: 9, letterSpacing: '0.2em', fontWeight: 600,
-                      color: tokens.accent, display: 'block', marginBottom: 6,
-                    }}>
-                      {section.id.toUpperCase().replace(/-/g, ' · ')}
-                    </span>
-                    <h2 style={{
-                      fontSize: 18, fontWeight: 700, color: '#FAFAFA', margin: 0,
-                      fontFamily: '"Söhne Breit", "Bebas Neue", system-ui, sans-serif',
-                    }}>
-                      {section.title}
-                    </h2>
-                  </header>
-                  <div style={{ fontSize: 12, lineHeight: 1.6, color: '#A3A3A3' }}>
-                    {section.items.map((item, i) => {
-                      const isPlaceholder = item.includes('[') && item.includes(']')
-                      const isLabel = item.startsWith('—') && item.endsWith('—')
-                      const isEmpty = item.trim() === ''
-                      if (isEmpty) return <div key={i} style={{ height: 8 }} />
-                      if (isLabel) {
+            {/* Band header */}
+            {row.bandTitle && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                gap: 24,
+                marginBottom: 40,
+              }}>
+                <div>
+                  <div style={{
+                    fontSize: 11,
+                    letterSpacing: '0.18em',
+                    color: '#666666',
+                    textTransform: 'uppercase',
+                    fontWeight: 500,
+                    marginBottom: 6,
+                  }}>
+                    Band {String(rowIndex + 1).padStart(2, '0')}
+                  </div>
+                  <h2 style={{
+                    fontSize: 28,
+                    fontWeight: 600,
+                    color: '#F5F5F5',
+                    margin: 0,
+                    letterSpacing: '-0.03em',
+                  }}>
+                    {row.bandTitle.replace(/^\S+\s+/, '')}
+                  </h2>
+                </div>
+                <span style={{
+                  flex: 1,
+                  height: 1,
+                  background: 'linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0))',
+                  alignSelf: 'center',
+                  marginTop: 8,
+                }} />
+              </div>
+            )}
+
+            {/* Sections grid */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, 1fr)',
+              gap: 16,
+            }}>
+              {row.sections.map((section) => {
+                const a = accent[section.color] || accent.grey
+                const span = section.span || 1
+                return (
+                  <article
+                    key={section.id}
+                    style={{
+                      gridColumn: `span ${span}`,
+                      background: 'linear-gradient(180deg, rgba(20,20,22,0.8), rgba(14,14,16,0.8))',
+                      border: '1px solid rgba(255,255,255,0.06)',
+                      borderRadius: 14,
+                      padding: '28px 28px 32px',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      transition: 'border-color 0.2s ease, transform 0.2s ease',
+                    }}
+                  >
+                    {/* Accent strip */}
+                    <div style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 2,
+                      background: `linear-gradient(90deg, ${a}, transparent 70%)`,
+                      opacity: 0.6,
+                    }} />
+
+                    {/* Section header */}
+                    <header style={{ marginBottom: 24 }}>
+                      <div style={{
+                        fontSize: 10,
+                        letterSpacing: '0.16em',
+                        fontWeight: 600,
+                        color: a,
+                        marginBottom: 8,
+                        textTransform: 'uppercase',
+                        opacity: 0.85,
+                      }}>
+                        {section.id.replace(/-/g, ' · ')}
+                      </div>
+                      <h3 style={{
+                        fontSize: 17,
+                        fontWeight: 600,
+                        color: '#FAFAFA',
+                        margin: 0,
+                        letterSpacing: '-0.015em',
+                      }}>
+                        {section.title}
+                      </h3>
+                    </header>
+
+                    {/* Items */}
+                    <div style={{ fontSize: 13.5, lineHeight: 1.65, color: '#A8A8A8' }}>
+                      {section.items.map((item, i) => {
+                        if (item.trim() === '') return <div key={i} style={{ height: 10 }} />
+
+                        if (isBandLabel(item)) {
+                          return (
+                            <div
+                              key={i}
+                              style={{
+                                fontSize: 10,
+                                letterSpacing: '0.16em',
+                                fontWeight: 600,
+                                color: a,
+                                marginTop: 14,
+                                marginBottom: 8,
+                                textTransform: 'uppercase',
+                                opacity: 0.8,
+                              }}
+                            >
+                              {item.replace(/—/g, '').trim()}
+                            </div>
+                          )
+                        }
+
+                        if (isPlaceholder(item)) {
+                          // "Awaiting input" chip treatment
+                          return (
+                            <div
+                              key={i}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 8,
+                                padding: '4px 10px',
+                                margin: '3px 4px 3px 0',
+                                background: 'rgba(251,191,36,0.06)',
+                                border: '1px dashed rgba(251,191,36,0.3)',
+                                borderRadius: 6,
+                                fontSize: 12,
+                                color: 'rgba(251,191,36,0.85)',
+                                fontStyle: 'italic',
+                                letterSpacing: '0',
+                              }}
+                            >
+                              <span style={{
+                                width: 5, height: 5, borderRadius: '50%',
+                                background: '#FBBF24',
+                                opacity: 0.7,
+                                animation: 'pulse 2s ease-in-out infinite',
+                                flexShrink: 0,
+                              }} />
+                              {item}
+                            </div>
+                          )
+                        }
+
                         return (
-                          <div key={i} style={{
-                            fontSize: 10, letterSpacing: '0.18em', fontWeight: 700,
-                            color: tokens.accent, marginTop: 8, marginBottom: 4,
-                            textTransform: 'uppercase',
-                          }}>
-                            {item.replace(/—/g, '').trim()}
+                          <div
+                            key={i}
+                            style={{
+                              padding: '2px 0',
+                              color: '#C8C8C8',
+                            }}
+                          >
+                            {item}
                           </div>
                         )
-                      }
-                      return (
-                        <div key={i} style={{
-                          padding: '1px 0',
-                          color: isPlaceholder ? '#FBBF24' : '#D4D4D4',
-                          fontStyle: isPlaceholder ? 'italic' : 'normal',
-                          opacity: isPlaceholder ? 0.7 : 1,
-                        }}>
-                          {item}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </section>
-      ))}
+                      })}
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
 
-      <footer style={{ borderTop: '1px solid #1F1F22', padding: '40px 32px', marginTop: 60 }}>
-        <div style={{ maxWidth: 1400, margin: '0 auto', fontSize: 12, color: '#737373' }}>
-          Template version — clone this file, fill in real client answers, deploy to their subdomain.
+      {/* ===================================================================
+          FOOTER
+          =================================================================== */}
+      <footer style={{
+        position: 'relative',
+        zIndex: 1,
+        borderTop: '1px solid rgba(255,255,255,0.06)',
+        marginTop: 80,
+        padding: '40px 48px 60px',
+      }}>
+        <div style={{
+          maxWidth: 1280,
+          margin: '0 auto',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 16,
+          fontSize: 12,
+          color: '#666666',
+        }}>
+          <div>SuccessUpgrade.ai · Client Blueprint Template</div>
+          <div>Clone · Fill · Deploy</div>
         </div>
       </footer>
+
+      {/* Pulse keyframes — inline so the file stays portable */}
+      <style>{`
+        @keyframes pulse {
+          0%, 100% { opacity: 0.5; }
+          50% { opacity: 1; }
+        }
+      `}</style>
     </main>
   )
+}
+
+const codeStyle: React.CSSProperties = {
+  background: 'rgba(255,255,255,0.06)',
+  padding: '2px 6px',
+  borderRadius: 4,
+  fontSize: 12.5,
+  fontFamily: '"JetBrains Mono", "SF Mono", monospace',
+  color: '#E5E5E5',
 }
