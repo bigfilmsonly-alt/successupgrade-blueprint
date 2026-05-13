@@ -1,0 +1,202 @@
+/* =============================================================================
+   RESPONSIVE + ACCORDION STYLES
+   ============================================================================= */
+
+/* ---- Accordion ---- */
+.accordion-band {
+  width: 100%;
+}
+
+.accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  background: rgba(20, 20, 22, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.accordion-trigger:hover {
+  background: rgba(30, 30, 34, 0.8);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.accordion-trigger:active {
+  background: rgba(35, 35, 40, 0.8);
+}
+
+.accordion-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.accordion-band-number {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  font-family: 'JetBrains Mono', 'SF Mono', monospace;
+  flex-shrink: 0;
+}
+
+.accordion-band-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f5f5f5;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.accordion-chevron {
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.accordion-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* Accordion content — animated collapse */
+.accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+
+.accordion-content > * {
+  overflow: hidden;
+}
+
+.accordion-content.open {
+  grid-template-rows: 1fr;
+}
+
+/* ---- Responsive grid ---- */
+.responsive-grid {
+  display: grid;
+  gap: 16px;
+}
+
+/* Desktop: 4 columns */
+@media (min-width: 769px) {
+  .responsive-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Tablet: 2 columns */
+@media (min-width: 481px) and (max-width: 768px) {
+  .responsive-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Cards that span 4 should span full width on tablet */
+  .responsive-grid > [style*="grid-column: span 4"] {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* Mobile: 1 column */
+@media (max-width: 480px) {
+  .responsive-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .responsive-grid > * {
+    grid-column: span 1 !important;
+  }
+}
+
+/* ---- Mobile padding overrides ---- */
+@media (max-width: 768px) {
+  .responsive-grid > * {
+    grid-column: span 1 !important;
+  }
+
+  .mobile-section {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .mobile-header {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    padding-top: 80px !important;
+    padding-bottom: 60px !important;
+  }
+
+  .accordion-band-title {
+    font-size: 14px;
+  }
+
+  .accordion-trigger {
+    padding: 14px 16px;
+  }
+
+  .mobile-footer-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ---- Very small screens ---- */
+@media (max-width: 380px) {
+  .accordion-band-title {
+    font-size: 13px;
+  }
+
+  .accordion-band-number {
+    font-size: 10px;
+  }
+}
+
+/* ---- Internal blueprint layout ---- */
+.internal-layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.internal-left {
+  flex: 1 1 60%;
+  min-width: 0;
+}
+
+.internal-right {
+  flex: 0 0 38%;
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.internal-right::-webkit-scrollbar {
+  width: 4px;
+}
+
+.internal-right::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+  .internal-layout {
+    flex-direction: column;
+  }
+
+  .internal-left {
+    flex: 1 1 100%;
+  }
+
+  .internal-right {
+    display: none;
+  }
+}

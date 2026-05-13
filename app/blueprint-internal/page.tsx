@@ -1,15 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import dynamic from 'next/dynamic'
-
-// Load the tldraw canvas the same way the old /blueprint route did.
-// (We copy BlueprintCanvas.tsx from app/blueprint/ — it stays where it is,
-// we just import from there.)
-const BlueprintCanvas = dynamic(
-  () => import('../blueprint/BlueprintCanvas'),
-  { ssr: false }
-)
+import InternalBlueprintDropdowns from './InternalBlueprintDropdowns'
 
 // =============================================================================
 // ⚠️ CHANGE THIS PASSWORD before deploying to production
@@ -39,7 +31,7 @@ export default function InternalBlueprintPage() {
     }
   }
 
-  if (unlocked) return <BlueprintCanvas />
+  if (unlocked) return <InternalBlueprintDropdowns />
 
   return (
     <main style={{
