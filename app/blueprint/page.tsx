@@ -1,5 +1,6 @@
 import { publicRows } from './publicData'
 import { BLUEPRINT_TITLE, BLUEPRINT_SUBTITLE } from './data'
+import AccordionBand from '../components/AccordionBand'
 
 // =============================================================================
 // COLOR TOKENS
@@ -13,6 +14,25 @@ const accent: Record<string, string> = {
   yellow: '#FBBF24',
   grey:   '#A3A3A3',
   white:  '#E5E5E5',
+}
+
+const bandAccentMap: Record<string, string> = {
+  'HIGH LEVEL': '#A78BFA',
+  'FOUR DEPARTMENTS': '#60A5FA',
+  'TECH STACK': '#4ADE80',
+  'ASSETS': '#FB923C',
+  'KPI': '#FBBF24',
+  'FUNNELS': '#38BDF8',
+  'COMMUNITY': '#A78BFA',
+}
+
+function getBandAccent(title?: string): string {
+  if (!title) return '#FBBF24'
+  const upper = title.toUpperCase()
+  for (const [key, color] of Object.entries(bandAccentMap)) {
+    if (upper.includes(key)) return color
+  }
+  return '#FBBF24'
 }
 
 const isBandLabel = (s: string) => s.startsWith('—') && s.endsWith('—')
@@ -44,7 +64,7 @@ export default function PublicBlueprintPage() {
       {/* ===================================================================
           HERO
           =================================================================== */}
-      <header style={{
+      <header className="mobile-header" style={{
         position: 'relative',
         zIndex: 1,
         maxWidth: 1200,
@@ -76,7 +96,7 @@ export default function PublicBlueprintPage() {
 
         {/* Title */}
         <h1 style={{
-          fontSize: 'clamp(44px, 6vw, 76px)',
+          fontSize: 'clamp(32px, 6vw, 76px)',
           fontWeight: 600,
           lineHeight: 1.05,
           margin: 0,
@@ -91,7 +111,7 @@ export default function PublicBlueprintPage() {
         </h1>
 
         <p style={{
-          fontSize: 'clamp(17px, 1.6vw, 21px)',
+          fontSize: 'clamp(15px, 1.6vw, 21px)',
           color: '#999999',
           maxWidth: 680,
           margin: '0 auto 48px',
@@ -105,7 +125,7 @@ export default function PublicBlueprintPage() {
         <div style={{
           maxWidth: 680,
           margin: '0 auto',
-          padding: '32px 36px',
+          padding: '32px 28px',
           background: 'rgba(20,20,22,0.6)',
           border: '1px solid rgba(255,255,255,0.06)',
           borderRadius: 14,
@@ -153,152 +173,118 @@ export default function PublicBlueprintPage() {
           =================================================================== */}
       <div style={{ position: 'relative', zIndex: 1 }}>
         {publicRows.map((row, rowIndex) => (
-          <section key={rowIndex} style={{
+          <section key={rowIndex} className="mobile-section" style={{
             maxWidth: 1280,
             margin: '0 auto',
-            padding: '60px 48px',
+            padding: '40px 48px',
           }}>
-            {row.bandTitle && (
-              <div style={{
-                display: 'flex',
-                alignItems: 'baseline',
-                gap: 24,
-                marginBottom: 40,
-              }}>
-                <div>
-                  <div style={{
-                    fontSize: 11,
-                    letterSpacing: '0.18em',
-                    color: '#666666',
-                    textTransform: 'uppercase',
-                    fontWeight: 500,
-                    marginBottom: 6,
-                  }}>
-                    Band {String(rowIndex + 1).padStart(2, '0')}
-                  </div>
-                  <h2 style={{
-                    fontSize: 28,
-                    fontWeight: 600,
-                    color: '#F5F5F5',
-                    margin: 0,
-                    letterSpacing: '-0.03em',
-                  }}>
-                    {row.bandTitle.replace(/^\S+\s+/, '')}
-                  </h2>
-                </div>
-                <span style={{
-                  flex: 1,
-                  height: 1,
-                  background: 'linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0))',
-                  alignSelf: 'center',
-                  marginTop: 8,
-                }} />
-              </div>
-            )}
+            <AccordionBand
+              title={row.bandTitle}
+              bandNumber={rowIndex + 1}
+              accentColor={getBandAccent(row.bandTitle)}
+              defaultOpen={rowIndex === 0}
+            >
+              <div>
+                <div className="responsive-grid">
+                  {row.sections.map((section) => {
+                    const a = accent[section.color] || accent.grey
+                    const span = section.span || 1
 
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: 16,
-            }}>
-              {row.sections.map((section) => {
-                const a = accent[section.color] || accent.grey
-                const span = section.span || 1
+                    if (section.items.length === 0) return null
 
-                // Skip sections that ended up empty after stripping
-                if (section.items.length === 0) return null
+                    return (
+                      <article
+                        key={section.id}
+                        style={{
+                          gridColumn: `span ${span}`,
+                          background: 'linear-gradient(180deg, rgba(20,20,22,0.8), rgba(14,14,16,0.8))',
+                          border: '1px solid rgba(255,255,255,0.06)',
+                          borderRadius: 14,
+                          padding: '28px 24px 32px',
+                          position: 'relative',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <div style={{
+                          position: 'absolute',
+                          top: 0, left: 0, right: 0,
+                          height: 2,
+                          background: `linear-gradient(90deg, ${a}, transparent 70%)`,
+                          opacity: 0.6,
+                        }} />
 
-                return (
-                  <article
-                    key={section.id}
-                    style={{
-                      gridColumn: `span ${span}`,
-                      background: 'linear-gradient(180deg, rgba(20,20,22,0.8), rgba(14,14,16,0.8))',
-                      border: '1px solid rgba(255,255,255,0.06)',
-                      borderRadius: 14,
-                      padding: '28px 28px 32px',
-                      position: 'relative',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <div style={{
-                      position: 'absolute',
-                      top: 0, left: 0, right: 0,
-                      height: 2,
-                      background: `linear-gradient(90deg, ${a}, transparent 70%)`,
-                      opacity: 0.6,
-                    }} />
-
-                    <header style={{ marginBottom: 24 }}>
-                      <div style={{
-                        fontSize: 10,
-                        letterSpacing: '0.16em',
-                        fontWeight: 600,
-                        color: a,
-                        marginBottom: 8,
-                        textTransform: 'uppercase',
-                        opacity: 0.85,
-                      }}>
-                        {section.id.replace(/-/g, ' · ')}
-                      </div>
-                      <h3 style={{
-                        fontSize: 17,
-                        fontWeight: 600,
-                        color: '#FAFAFA',
-                        margin: 0,
-                        letterSpacing: '-0.015em',
-                      }}>
-                        {section.title}
-                      </h3>
-                    </header>
-
-                    <div style={{ fontSize: 13.5, lineHeight: 1.65, color: '#A8A8A8' }}>
-                      {section.items.map((item, i) => {
-                        if (item.trim() === '') return <div key={i} style={{ height: 10 }} />
-
-                        if (isBandLabel(item)) {
-                          return (
-                            <div
-                              key={i}
-                              style={{
-                                fontSize: 10,
-                                letterSpacing: '0.16em',
-                                fontWeight: 600,
-                                color: a,
-                                marginTop: 14,
-                                marginBottom: 8,
-                                textTransform: 'uppercase',
-                                opacity: 0.8,
-                              }}
-                            >
-                              {item.replace(/—/g, '').trim()}
-                            </div>
-                          )
-                        }
-
-                        return (
-                          <div
-                            key={i}
-                            style={{
-                              padding: '2px 0',
-                              color: '#C8C8C8',
-                            }}
-                          >
-                            {item}
+                        <header style={{ marginBottom: 24 }}>
+                          <div style={{
+                            fontSize: 10,
+                            letterSpacing: '0.16em',
+                            fontWeight: 600,
+                            color: a,
+                            marginBottom: 8,
+                            textTransform: 'uppercase',
+                            opacity: 0.85,
+                          }}>
+                            {section.id.replace(/-/g, ' · ')}
                           </div>
-                        )
-                      })}
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
+                          <h3 style={{
+                            fontSize: 17,
+                            fontWeight: 600,
+                            color: '#FAFAFA',
+                            margin: 0,
+                            letterSpacing: '-0.015em',
+                          }}>
+                            {section.title}
+                          </h3>
+                        </header>
+
+                        <div style={{ fontSize: 13.5, lineHeight: 1.65, color: '#A8A8A8' }}>
+                          {section.items.map((item, i) => {
+                            if (item.trim() === '') return <div key={i} style={{ height: 10 }} />
+
+                            if (isBandLabel(item)) {
+                              return (
+                                <div
+                                  key={i}
+                                  style={{
+                                    fontSize: 10,
+                                    letterSpacing: '0.16em',
+                                    fontWeight: 600,
+                                    color: a,
+                                    marginTop: 14,
+                                    marginBottom: 8,
+                                    textTransform: 'uppercase',
+                                    opacity: 0.8,
+                                  }}
+                                >
+                                  {item.replace(/—/g, '').trim()}
+                                </div>
+                              )
+                            }
+
+                            return (
+                              <div
+                                key={i}
+                                style={{
+                                  padding: '2px 0',
+                                  color: '#C8C8C8',
+                                }}
+                              >
+                                {item}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </article>
+                    )
+                  })}
+                </div>
+              </div>
+            </AccordionBand>
           </section>
         ))}
       </div>
 
       {/* Closing CTA */}
-      <section style={{
+      <section className="mobile-section" style={{
         position: 'relative',
         zIndex: 1,
         maxWidth: 720,
@@ -344,7 +330,7 @@ export default function PublicBlueprintPage() {
         position: 'relative',
         zIndex: 1,
         borderTop: '1px solid rgba(255,255,255,0.06)',
-        padding: '32px 48px',
+        padding: '32px 24px',
       }}>
         <div style={{
           maxWidth: 1280,

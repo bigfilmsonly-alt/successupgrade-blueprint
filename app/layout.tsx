@@ -1,6 +1,14 @@
+import type { Viewport } from 'next'
+import './globals.css'
+
 export const metadata = {
   title: 'SuccessUpgrade.ai Blueprint',
   description: 'Business Blueprint System',
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
