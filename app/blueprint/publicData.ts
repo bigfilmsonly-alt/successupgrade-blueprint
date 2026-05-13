@@ -1,8 +1,8 @@
 // =============================================================================
-// PUBLIC FILTER — strips red flags and gap-labels for the public sales version
+// PUBLIC FILTER — strips red flags, reframes gap text as Phase 2 priorities
 // =============================================================================
 // The internal version reads `rows` directly (honest, with 🔴 gaps).
-// The public version reads `publicRows` (cleaned, wins-only).
+// The public version reads `publicRows` (cleaned, reframed for clients).
 // Edit data.ts once — both versions stay in sync.
 // =============================================================================
 
@@ -11,8 +11,70 @@ import { rows, Row, Section } from './data'
 // Lines starting with these markers get removed from public version
 const PUBLIC_STRIP_PREFIXES = ['🔴', '⚠️']
 
-// Labels (between em dashes) containing these words get the whole "GAP" block dropped
+// Labels (between em dashes) containing these words get the whole block dropped
 const PUBLIC_STRIP_LABEL_KEYWORDS = ['GAP', 'GAPS', 'BOTTLENECK', 'FIX', 'MISSING', 'CAUTION']
+
+// Sentinel — lines mapped to REMOVE are silently dropped
+const REMOVE = '__REMOVE__'
+
+// Exact-match reframing: gap confessions → Phase 2 priorities
+const REFRAME_MAP: Record<string, string> = {
+  // Sales gaps
+  'No CRM intake (leads live in head)': 'Phase 2: Centralize lead intake in GoHighLevel CRM',
+  'No standard proposal template': 'Phase 2: Standardize proposal template across all offers',
+  'No signed SOW before delivery': 'Phase 2: E-signed SOW required before kickoff (DocuSign)',
+
+  // Delivery bottleneck (3 lines → 1)
+  'All technical builds run through': 'Phase 2: Distribute build capacity across trained team (Calvin, Lee) to scale beyond founder-led production',
+  "Jotham's Cursor. Single point of": REMOVE,
+  'production. Sales can outrun build.': REMOVE,
+
+  // Delivery gaps
+  'No documented SOPs (in progress)': 'Phase 2: Document SOPs across all offers',
+  'No build-team enablement': 'Phase 2: Build-team enablement via Cursor prompt templates',
+  'No formal handoff process': 'Phase 2: Formalize handoff with Loom + training docs',
+  '1–2 month delivery too long for': 'Phase 2: Compress delivery to 2-3 weeks via AI Army OS',
+  '$5K–$15K deals (scope creep risk)': REMOVE,
+
+  // Financial gaps
+  "Don't track monthly expenses": 'Phase 2: Activate QuickBooks expense tracking',
+  "Don't know true profit margin": 'Phase 2: Project margin dashboard per build',
+  'No KPIs tracked consistently': 'Phase 2: Weekly KPI review cadence (Friday 30 min)',
+  'Finances not fully separated': 'Phase 2: Complete entity separation (SAAS Agency LLC, Big Films Only LLC)',
+  '(LLCs in progress)': REMOVE,
+  'Right now nothing is measured.': 'Phase 2: Activate measurement across all KPIs',
+
+  // KPI delivery timeline
+  'Current: 1–2 months 🔴': 'Current: 1-2 months · Phase 2 target: 2-3 weeks',
+  'Current: 1–2 months': 'Current: 1-2 months · Phase 2 target: 2-3 weeks',
+
+  // Funnels
+  'Few times/week (inconsistent)': 'Phase 2: Daily rhythm — Jackson edits, Jotham records weekly',
+
+  // SOW sign step items (under the reframed label)
+  'Add: e-signed SOW before': 'Phase 2: E-signed SOW step (DocuSign / HelloSign)',
+  'kickoff (DocuSign or HelloSign)': REMOVE,
+
+  // Asset library
+  'Notion SOP library (in progress)': 'Phase 2: Notion SOP library',
+  'Cursor prompt templates (to build)': 'Phase 2: Cursor prompt templates',
+}
+
+// 🔴-prefixed lines to reframe instead of strip
+const RED_FLAG_REFRAME: Record<string, string> = {
+  '🔴 SYSTEM GAPS — FIX FIRST': '— PHASE 2 PRIORITIES —',
+  '🔴 #1 BOTTLENECK': '— PHASE 2 PRIORITY —',
+  '🔴 SYSTEM GAPS': '— PHASE 2 PRIORITIES —',
+  '🔴 SYSTEM GAPS — FIX BEFORE SCALING': '— PHASE 2 PRIORITIES —',
+  '🔴 STATUS: NOT TRACKED YET': 'STATUS: PHASE 2 ROLLOUT',
+  '🔴 No CRM, no SOP, no KPIs (FIX NOW)': 'Phase 2: CRM + SOP + KPI rollout',
+}
+
+// Label headers to reframe
+const LABEL_REFRAME: Record<string, string> = {
+  '— TO BUILD —': '— PHASE 2 METRICS —',
+  '— SOW SIGN STEP MISSING —': '— PHASE 2: E-SIGNED SOW —',
+}
 
 function isLabel(s: string): boolean {
   return s.startsWith('—') && s.endsWith('—')
@@ -28,37 +90,53 @@ function shouldStripLine(s: string): boolean {
   return PUBLIC_STRIP_PREFIXES.some(p => trimmed.startsWith(p))
 }
 
-// Clean a section's items: drop red lines + drop entire "GAP" labeled blocks
 function cleanItems(items: string[]): string[] {
   const result: string[] = []
   let skippingBlock = false
 
   for (let i = 0; i < items.length; i++) {
     const item = items[i]
+    const trimmed = item.trim()
 
-    // Hit a new label — decide if we're entering a "strip" block
-    if (isLabel(item)) {
-      skippingBlock = labelHasStripWord(item)
-      if (!skippingBlock) result.push(item)
+    // 1. Check exact reframe map (highest priority)
+    if (REFRAME_MAP[trimmed] !== undefined) {
+      if (REFRAME_MAP[trimmed] !== REMOVE) result.push(REFRAME_MAP[trimmed])
+      skippingBlock = false
       continue
     }
 
-    // Inside a strip block — drop everything until next label or blank gap
-    if (skippingBlock) {
-      // Blank line ends the block too
-      if (item.trim() === '') {
+    // 2. Check 🔴-prefixed reframe map
+    if (RED_FLAG_REFRAME[trimmed] !== undefined) {
+      result.push(RED_FLAG_REFRAME[trimmed])
+      skippingBlock = false
+      continue
+    }
+
+    // 3. Handle labels (em-dash delimited)
+    if (isLabel(item)) {
+      if (LABEL_REFRAME[trimmed]) {
+        result.push(LABEL_REFRAME[trimmed])
         skippingBlock = false
+      } else {
+        skippingBlock = labelHasStripWord(item)
+        if (!skippingBlock) result.push(item)
       }
       continue
     }
 
-    // Drop individual red-flag lines anywhere
+    // 4. Inside a strip block — drop until blank line
+    if (skippingBlock) {
+      if (trimmed === '') skippingBlock = false
+      continue
+    }
+
+    // 5. Strip remaining 🔴/⚠️ lines not in reframe maps
     if (shouldStripLine(item)) continue
 
-    result.push(item)
+    // 6. Remove any surviving 🔴 emoji from middle/end of lines
+    result.push(item.includes('🔴') ? item.replace(/🔴\s*/g, '').trimEnd() : item)
   }
 
-  // Trim leading/trailing blank lines for tidiness
   while (result.length && result[0].trim() === '') result.shift()
   while (result.length && result[result.length - 1].trim() === '') result.pop()
 
@@ -69,7 +147,6 @@ function cleanSection(section: Section): Section {
   return { ...section, items: cleanItems(section.items) }
 }
 
-// Final exported public rows — same shape as `rows`, just sanitized
 export const publicRows: Row[] = rows.map(row => ({
   ...row,
   sections: row.sections.map(cleanSection),
