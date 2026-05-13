@@ -187,6 +187,14 @@
   border-radius: 2px;
 }
 
+/* Desktop: sidebar visible, inline checklist hidden */
+@media (min-width: 769px) {
+  .checklist-mobile {
+    display: none !important;
+  }
+}
+
+/* Mobile: sidebar hidden, inline checklist visible */
 @media (max-width: 768px) {
   .internal-layout {
     flex-direction: column;
@@ -198,5 +206,9 @@
 
   .internal-right {
     display: none;
+  }
+
+  .checklist-mobile {
+    display: block;
   }
 }

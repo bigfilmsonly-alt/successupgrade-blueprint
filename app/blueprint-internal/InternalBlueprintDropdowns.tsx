@@ -244,7 +244,6 @@ export default function InternalBlueprintDropdowns() {
   const [checks, setChecks] = useState<Record<string, boolean>>({})
   const [notes, setNotes] = useState<Record<string, string>>({})
   const [openBand, setOpenBand] = useState<number | null>(0)
-  const [isMobile, setIsMobile] = useState(false)
   const [hydrated, setHydrated] = useState(false)
 
   // Hydrate from localStorage
@@ -258,14 +257,6 @@ export default function InternalBlueprintDropdowns() {
     setChecks(c)
     setNotes(n)
     setHydrated(true)
-  }, [])
-
-  // Responsive
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 769)
-    check()
-    window.addEventListener('resize', check)
-    return () => window.removeEventListener('resize', check)
   }, [])
 
   const handleToggle = useCallback((id: string) => {
@@ -463,9 +454,9 @@ export default function InternalBlueprintDropdowns() {
                       })}
                     </div>
 
-                    {/* MOBILE: inline checklist below cards */}
-                    {isMobile && FIX_BY_BAND.get(rowIndex) && (
-                      <div style={{ marginTop: 16 }}>
+                    {/* MOBILE: inline checklist below cards (hidden on desktop via CSS) */}
+                    {FIX_BY_BAND.get(rowIndex) && (
+                      <div className="checklist-mobile" style={{ marginTop: 16 }}>
                         <ChecklistPanel
                           groups={FIX_BY_BAND.get(rowIndex)!}
                           checks={checks}
