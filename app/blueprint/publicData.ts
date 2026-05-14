@@ -42,7 +42,7 @@ const REFRAME_MAP: Record<string, string> = {
   'No KPIs tracked consistently': 'Phase 2: Weekly KPI review cadence (Friday 30 min)',
   'Finances not fully separated': 'Phase 2: Complete entity separation (SAAS Agency LLC, Big Films Only LLC)',
   '(LLCs in progress)': REMOVE,
-  'Right now nothing is measured.': 'Phase 2: Activate measurement across all KPIs',
+  'Right now nothing is measured.': 'Phase 2 brings full measurement.',
 
   // KPI delivery timeline
   'Current: 1–2 months 🔴': 'Current: 1-2 months · Phase 2 target: 2-3 weeks',
@@ -58,6 +58,41 @@ const REFRAME_MAP: Record<string, string> = {
   // Asset library
   'Notion SOP library (in progress)': 'Phase 2: Notion SOP library',
   'Cursor prompt templates (to build)': 'Phase 2: Cursor prompt templates',
+
+  // Sales — remove names, pricing, deal metrics
+  'Mike runs discovery, Jotham closes': 'Founder-led closing on every deal',
+  'Avg deal size: $5K – $15K': 'Rapid proposal turnaround',
+  'Close cycle: 1–3 days (elite speed)': REMOVE,
+  'Stripe payment links work': 'Frictionless Stripe payment links',
+
+  // Sales — pipeline stages (remove names)
+  '1. Lead captured in GHL': '1. Lead captured in CRM',
+  '2. Discovery call (Mike)': '2. Discovery call',
+  '3. Lumi + Blueprint demo (Jotham)': '3. Lumi + Blueprint demo',
+  '4. Standard proposal sent': '4. Proposal sent',
+  '5. SOW signed + Stripe paid': '5. SOW signed + payment',
+
+  // Delivery — team (remove individual names)
+  'Jotham (founder / orchestrator)': 'Founder-led team',
+  'Jackson (content / editing)': 'Production + content specialists',
+  'Mike (sales / discovery)': 'Technical build partners',
+  'Calvin (technical build partner)': 'AI agent infrastructure',
+  'Lee (intern / infrastructure)': REMOVE,
+
+  // Financial — remove revenue specifics and equity details
+  'SuccessUpgrade.ai: $5K – $15K/mo': REMOVE,
+  'Agency / Website Wave builds': REMOVE,
+  'Enagic distribution (ID 11000053416)': 'Distribution partnerships',
+  'Equity: BookTalent 60%': 'Equity ventures portfolio',
+  'Equity: Peaceful Healing Rx': REMOVE,
+  'Equity: Park app': REMOVE,
+
+  // Phase 1 — remove revenue amount
+  '✅ $5K – $15K/mo revenue': '✅ Revenue engine active',
+
+  // KPI MID — remove names and specific close cycle
+  'Close cycle: 1–3 days ✅': 'Rapid deal turnaround ✅',
+  'Mike intake, Jotham closes': 'Sales team',
 }
 
 // 🔴-prefixed lines to reframe instead of strip
@@ -72,8 +107,11 @@ const RED_FLAG_REFRAME: Record<string, string> = {
 
 // Label headers to reframe
 const LABEL_REFRAME: Record<string, string> = {
-  '— TO BUILD —': '— PHASE 2 METRICS —',
+  '— TO BUILD —': '— PHASE 2 ROLLOUT —',
   '— SOW SIGN STEP MISSING —': '— PHASE 2: E-SIGNED SOW —',
+  '— PIPELINE STAGES (TARGET) —': '— PIPELINE STAGES —',
+  '— CURRENT MONTHLY REVENUE —': REMOVE,
+  '— BIGGEST REVENUE STREAM —': REMOVE,
 }
 
 function isLabel(s: string): boolean {
@@ -100,8 +138,10 @@ function cleanItems(items: string[]): string[] {
 
     // 1. Check exact reframe map (highest priority)
     if (REFRAME_MAP[trimmed] !== undefined) {
-      if (REFRAME_MAP[trimmed] !== REMOVE) result.push(REFRAME_MAP[trimmed])
-      skippingBlock = false
+      if (REFRAME_MAP[trimmed] !== REMOVE) {
+        result.push(REFRAME_MAP[trimmed])
+        skippingBlock = false
+      }
       continue
     }
 
@@ -114,9 +154,13 @@ function cleanItems(items: string[]): string[] {
 
     // 3. Handle labels (em-dash delimited)
     if (isLabel(item)) {
-      if (LABEL_REFRAME[trimmed]) {
-        result.push(LABEL_REFRAME[trimmed])
-        skippingBlock = false
+      if (LABEL_REFRAME[trimmed] !== undefined) {
+        if (LABEL_REFRAME[trimmed] === REMOVE) {
+          skippingBlock = true
+        } else {
+          result.push(LABEL_REFRAME[trimmed])
+          skippingBlock = false
+        }
       } else {
         skippingBlock = labelHasStripWord(item)
         if (!skippingBlock) result.push(item)
